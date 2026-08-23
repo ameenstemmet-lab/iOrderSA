@@ -9,7 +9,7 @@ import { tmpdir } from 'os'
 import path from 'path'
 import { buildInitialStore, type MockStore } from './store'
 
-const STORE_FILE = path.join(tmpdir(), 'braai-joint-mock-store.json')
+const STORE_FILE = path.join(tmpdir(), 'iordersa-mock-store.json')
 
 export function readStore(): MockStore {
   if (existsSync(STORE_FILE)) {

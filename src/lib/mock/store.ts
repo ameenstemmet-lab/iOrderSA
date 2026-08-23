@@ -2,36 +2,52 @@
 // when MOCK_MODE is active (see enabled.ts). Row shapes mirror
 // supabase/migrations/0001_schema.sql exactly so call sites can consume them
 // identically to a real Supabase response.
+//
+// Only The Braai Joint is seeded here — same single-tenant preview behavior
+// as before multi-tenancy, just with real restaurant_id/branch_id values on
+// every row. Pizza on Taurus's mock data lands once the customer-facing
+// routing that actually serves a second tenant exists.
 import { randomUUID } from 'crypto'
 import type {
+  RestaurantRow,
+  BranchRow,
   MenuCategoryRow,
   MenuItemRow,
   MenuOptionGroupRow,
   MenuOptionRow,
+  BranchItemAvailabilityRow,
   BusinessHoursRow,
   DateOverrideRow,
   BusinessSettingsRow,
   OrderRow,
   OrderItemRow,
   OrderItemOptionRow,
+  AdminRow,
 } from '@/lib/supabase/types'
 
 export type MockStore = {
+  restaurants: RestaurantRow[]
+  branches: BranchRow[]
   categories: MenuCategoryRow[]
   items: MenuItemRow[]
   optionGroups: MenuOptionGroupRow[]
   options: MenuOptionRow[]
+  branchItemAvailability: BranchItemAvailabilityRow[]
   businessHours: BusinessHoursRow[]
   dateOverrides: DateOverrideRow[]
   businessSettings: BusinessSettingsRow
   orders: OrderRow[]
   orderItems: OrderItemRow[]
   orderItemOptions: OrderItemOptionRow[]
+  admins: AdminRow[]
 }
 
 type GroupSpec = { name: string; isRequired: boolean; options: Array<{ label: string; priceDelta?: number }> }
 
 export function buildInitialStore(): MockStore {
+  const restaurantId = randomUUID()
+  const branchId = randomUUID()
+
   const categories: MenuCategoryRow[] = []
   const items: MenuItemRow[] = []
   const optionGroups: MenuOptionGroupRow[] = []
@@ -39,7 +55,7 @@ export function buildInitialStore(): MockStore {
 
   function addCategory(name: string, sortOrder: number): string {
     const id = randomUUID()
-    categories.push({ id, name, sort_order: sortOrder, is_active: true })
+    categories.push({ id, restaurant_id: restaurantId, name, sort_order: sortOrder, is_active: true })
     return id
   }
 
@@ -54,6 +70,7 @@ export function buildInitialStore(): MockStore {
     const id = randomUUID()
     items.push({
       id,
+      restaurant_id: restaurantId,
       category_id: categoryId,
       name,
       description,
@@ -67,6 +84,7 @@ export function buildInitialStore(): MockStore {
       const groupId = randomUUID()
       optionGroups.push({
         id: groupId,
+        restaurant_id: restaurantId,
         menu_item_id: id,
         name: g.name,
         selection_type: 'single',
@@ -74,7 +92,7 @@ export function buildInitialStore(): MockStore {
         sort_order: gi + 1,
       })
       g.options.forEach((o, oi) => {
-        options.push({ id: randomUUID(), option_group_id: groupId, label: o.label, price_delta: o.priceDelta ?? 0, sort_order: oi + 1 })
+        options.push({ id: randomUUID(), restaurant_id: restaurantId, option_group_id: groupId, label: o.label, price_delta: o.priceDelta ?? 0, sort_order: oi + 1 })
       })
     })
     return id
@@ -126,21 +144,17 @@ export function buildInitialStore(): MockStore {
   addItem(extrasId, 'Extra Garlic Naan', '', 15, 6)
 
   const businessHours: BusinessHoursRow[] = [
-    { day_of_week: 0, open_time: null, close_time: null, is_open: false },
-    { day_of_week: 1, open_time: null, close_time: null, is_open: false },
-    { day_of_week: 2, open_time: null, close_time: null, is_open: false },
-    { day_of_week: 3, open_time: null, close_time: null, is_open: false },
-    { day_of_week: 4, open_time: null, close_time: null, is_open: false },
-    { day_of_week: 5, open_time: '17:00', close_time: '21:00', is_open: true },
-    { day_of_week: 6, open_time: '13:00', close_time: '20:00', is_open: true },
+    { branch_id: branchId, day_of_week: 0, open_time: null, close_time: null, is_open: false },
+    { branch_id: branchId, day_of_week: 1, open_time: null, close_time: null, is_open: false },
+    { branch_id: branchId, day_of_week: 2, open_time: null, close_time: null, is_open: false },
+    { branch_id: branchId, day_of_week: 3, open_time: null, close_time: null, is_open: false },
+    { branch_id: branchId, day_of_week: 4, open_time: null, close_time: null, is_open: false },
+    { branch_id: branchId, day_of_week: 5, open_time: '17:00', close_time: '21:00', is_open: true },
+    { branch_id: branchId, day_of_week: 6, open_time: '13:00', close_time: '20:00', is_open: true },
   ]
 
   const businessSettings: BusinessSettingsRow = {
-    id: true,
-    business_name: 'The Braai Joint',
-    phone: '065 216 8747',
-    whatsapp_number: '065 216 8747',
-    address: 'Kenwyn, Cape Town',
+    branch_id: branchId,
     slot_duration_minutes: 15,
     max_orders_per_slot: 4,
     order_prefix: 'BJ',
@@ -149,15 +163,40 @@ export function buildInitialStore(): MockStore {
   }
 
   return {
+    restaurants: [
+      {
+        id: restaurantId,
+        name: 'The Braai Joint',
+        slug: 'the-braai-joint',
+        logo_url: null,
+        brand_primary_color: '#7A1E1E',
+        brand_accent_color: '#D4A017',
+        whatsapp_number: '065 216 8747',
+        subscription_status: 'active',
+      },
+    ],
+    branches: [
+      {
+        id: branchId,
+        restaurant_id: restaurantId,
+        name: 'Kenwyn',
+        slug: 'kenwyn',
+        address: 'Kenwyn, Cape Town',
+        phone: '065 216 8747',
+        is_active: true,
+      },
+    ],
     categories,
     items,
     optionGroups,
     options,
+    branchItemAvailability: [],
     businessHours,
     dateOverrides: [],
     businessSettings,
     orders: [],
     orderItems: [],
     orderItemOptions: [],
+    admins: [{ id: randomUUID(), display_name: 'Owner', restaurant_id: restaurantId, role: 'restaurant_owner' }],
   }
 }
