@@ -1099,8 +1099,10 @@ Expected: FAIL with "Failed to resolve import" / `resolveAvailableItems` not def
 
 - [ ] **Step 3: Write the implementation**
 
+Import `BranchItemAvailabilityRow` from `@/lib/supabase/types` — it's already defined there (Task 3); don't redeclare it here.
+
 ```ts
-export type BranchItemAvailabilityRow = { branch_id: string; menu_item_id: string; is_available: boolean }
+import type { BranchItemAvailabilityRow } from '@/lib/supabase/types'
 
 // A menu item is available at a branch unless a row here says otherwise —
 // no row means available (see supabase/migrations/0001_schema.sql).
