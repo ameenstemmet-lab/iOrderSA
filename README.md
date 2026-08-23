@@ -36,9 +36,13 @@ term.
    then `supabase/seed.sql`.
 3. Create your first admin user: Supabase Dashboard → Authentication →
    Add User (email + password). Copy the new user's UUID, then in the SQL
-   editor:
+   editor, create a platform admin (sees/manages every restaurant — a
+   `restaurant_owner` row needs a matching `restaurant_id`, so it isn't a
+   usable bootstrap for a brand-new project with no restaurant to scope it
+   to yet):
    ```sql
-   insert into admins (id, display_name) values ('<user-uuid-from-dashboard>', 'Owner');
+   insert into admins (id, display_name, role, restaurant_id)
+   values ('<user-uuid-from-dashboard>', 'Platform Admin', 'platform_admin', null);
    ```
 4. Copy `.env.example` to `.env.local` and fill in (Supabase project
    settings → API):

@@ -18,6 +18,9 @@ export async function PATCH(req: NextRequest) {
 
   const supabase = createServiceRoleClient()
 
+  // TODO(multi-tenant): these updates aren't branch-scoped — eq('day_of_week', ...)
+  // alone no longer identifies a unique row once more than one branch exists.
+  // Needs branch resolution — see the admin multi-tenant plan.
   if (businessHours) {
     for (const h of businessHours) {
       await supabase.from('business_hours').update({ open_time: h.open_time, close_time: h.close_time, is_open: h.is_open }).eq('day_of_week', h.day_of_week)

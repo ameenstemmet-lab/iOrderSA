@@ -6,6 +6,10 @@ import { randomUUID } from 'crypto'
 import { readStore, writeStore } from './persistence'
 import type { OrderStatus } from '@/lib/supabase/types'
 
+export function mockGetPrimaryRestaurant() {
+  return readStore().restaurants[0]
+}
+
 export function mockGetActiveCategories() {
   return readStore().categories.filter((c) => c.is_active).sort((a, b) => a.sort_order - b.sort_order)
 }
@@ -74,7 +78,7 @@ export function mockUpsertDateOverrides(overrides: Array<{ date: string; is_clos
   for (const o of overrides) {
     const existing = store.dateOverrides.find((r) => r.date === o.date)
     if (existing) Object.assign(existing, o)
-    else store.dateOverrides.push(o)
+    else store.dateOverrides.push({ ...o, branch_id: store.businessSettings.branch_id })
   }
   writeStore(store)
 }
@@ -129,6 +133,7 @@ export function mockUpdateOrderStatus(id: string, status: OrderStatus) {
 }
 
 export function mockCreateOrder(input: {
+  branchId: string
   customerName: string
   customerPhone: string
   collectionDate: string
@@ -145,6 +150,7 @@ export function mockCreateOrder(input: {
   const orderId = randomUUID()
   store.orders.push({
     id: orderId,
+    branch_id: input.branchId,
     order_number: orderNumber,
     customer_name: input.customerName,
     customer_phone: input.customerPhone,
@@ -184,10 +190,11 @@ export function mockCreateOrder(input: {
   return { orderNumber, total: input.total }
 }
 
-export function mockCreateMenuItem(input: { categoryId: string; name: string; description: string; price: number; advanceOrderDays: number; sortOrder: number }) {
+export function mockCreateMenuItem(input: { restaurantId: string; categoryId: string; name: string; description: string; price: number; advanceOrderDays: number; sortOrder: number }) {
   const store = readStore()
   const item = {
     id: randomUUID(),
+    restaurant_id: input.restaurantId,
     category_id: input.categoryId,
     name: input.name,
     description: input.description,

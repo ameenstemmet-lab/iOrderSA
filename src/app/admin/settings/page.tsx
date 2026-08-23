@@ -6,6 +6,9 @@ import { mockGetBusinessSettings } from '@/lib/mock/repo'
 export const dynamic = 'force-dynamic'
 
 export default async function AdminSettingsPage() {
+  // TODO(multi-tenant): .single() breaks once business_settings has more
+  // than one row (it will, per Task 2's seed). Needs branch resolution —
+  // see the admin multi-tenant plan.
   const settings = MOCK_MODE
     ? mockGetBusinessSettings()
     : (await createServiceRoleClient().from('business_settings').select('*').single()).data

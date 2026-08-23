@@ -13,6 +13,9 @@ export default async function AdminHoursPage() {
     dateOverrides = mockGetDateOverrides()
   } else {
     const supabase = createServiceRoleClient()
+    // TODO(multi-tenant): unscoped — returns every branch's hours mixed
+    // together once more than one branch exists in the real database. Needs
+    // branch resolution — see the admin multi-tenant plan.
     hours = (await supabase.from('business_hours').select('*').order('day_of_week')).data
     dateOverrides = (await supabase.from('date_overrides').select('*').order('date')).data
   }

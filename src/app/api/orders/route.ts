@@ -25,6 +25,10 @@ export async function POST(req: NextRequest) {
   const body = parsed.data
   const supabase = MOCK_MODE ? null : createServiceRoleClient()
 
+  // TODO(multi-tenant): .single() only works while business_settings has
+  // exactly one row (The Braai Joint's, seeded in Task 5/2 of the
+  // multi-tenant-data-model plan). Scope this to a branch resolved from the
+  // request URL once /[restaurant-slug]/[branch-slug] routing exists.
   const settings = MOCK_MODE ? mockGetBusinessSettings() : (await supabase!.from('business_settings').select('*').single()).data
   if (!settings || !settings.accepting_orders) {
     return NextResponse.json({ error: 'We are not accepting online orders right now.' }, { status: 409 })
@@ -117,6 +121,7 @@ export async function POST(req: NextRequest) {
 
   if (MOCK_MODE) {
     const { orderNumber } = mockCreateOrder({
+      branchId: settings.branch_id,
       customerName: body.customerName,
       customerPhone: body.customerPhone,
       collectionDate: body.collectionDate,
@@ -129,11 +134,12 @@ export async function POST(req: NextRequest) {
   }
 
   const orderNumber = `${settings.order_prefix}-${settings.order_number_next}`
-  await supabase!.from('business_settings').update({ order_number_next: settings.order_number_next + 1 }).eq('id', true)
+  await supabase!.from('business_settings').update({ order_number_next: settings.order_number_next + 1 }).eq('branch_id', settings.branch_id)
 
   const { data: order, error: orderError } = await supabase!
     .from('orders')
     .insert({
+      branch_id: settings.branch_id,
       order_number: orderNumber,
       customer_name: body.customerName,
       customer_phone: body.customerPhone,
