@@ -13,7 +13,7 @@ export function SettingsForm({ initial }: { initial: BusinessSettingsRow }) {
   const save = async () => {
     setSaving(true)
     setError(null)
-    // `id` is the fixed singleton primary key (always `true`); sending it back is a harmless no-op.
+    // branch_id is this row's primary key; sending it back is a harmless no-op.
     const res = await fetch('/api/admin/settings', {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
@@ -44,12 +44,6 @@ export function SettingsForm({ initial }: { initial: BusinessSettingsRow }) {
       <label className="font-bold">Order Number Prefix
         <input value={settings.order_prefix} onChange={(e) => setSettings({ ...settings, order_prefix: e.target.value })} placeholder="BJ" className="mt-1 w-full rounded border border-charcoal/20 p-2" />
         <span className="mt-1 block text-xs font-normal text-charcoal/50">Used in every order number, e.g. &quot;BJ&quot; → BJ-1001. Letters, numbers, and hyphens only — no spaces.</span>
-      </label>
-      <label className="font-bold">WhatsApp Number
-        <input value={settings.whatsapp_number} onChange={(e) => setSettings({ ...settings, whatsapp_number: e.target.value })} className="mt-1 w-full rounded border border-charcoal/20 p-2" />
-      </label>
-      <label className="font-bold">Address
-        <input value={settings.address} onChange={(e) => setSettings({ ...settings, address: e.target.value })} className="mt-1 w-full rounded border border-charcoal/20 p-2" />
       </label>
       {error && <p className="font-bold text-brand-red">{error}</p>}
       <button onClick={save} disabled={saving} className="w-fit rounded-md bg-brand-red px-6 py-2 font-bold text-cream">

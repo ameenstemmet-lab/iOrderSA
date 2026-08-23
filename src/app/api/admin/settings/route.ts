@@ -30,6 +30,9 @@ export async function PATCH(req: NextRequest) {
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   const supabase = createServiceRoleClient()
+  // TODO(multi-tenant): 'id' no longer exists on business_settings (its PK
+  // is now branch_id) — this line needs branch resolution from the admin's
+  // session/URL before it can run against a real multi-branch project.
   const { error } = await supabase.from('business_settings').update(body).eq('id', true)
   if (error) return NextResponse.json({ error: 'Could not update settings' }, { status: 500 })
   return NextResponse.json({ ok: true })
