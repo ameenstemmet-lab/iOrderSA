@@ -134,7 +134,7 @@ export async function POST(req: NextRequest) {
   }
 
   const orderNumber = `${settings.order_prefix}-${settings.order_number_next}`
-  await supabase!.from('business_settings').update({ order_number_next: settings.order_number_next + 1 }).eq('id', true)
+  await supabase!.from('business_settings').update({ order_number_next: settings.order_number_next + 1 }).eq('branch_id', settings.branch_id)
 
   const { data: order, error: orderError } = await supabase!
     .from('orders')

@@ -77,6 +77,28 @@ create table branch_item_availability (
   primary key (branch_id, menu_item_id)
 );
 
+-- Tenant-consistency FKs: these menu tables' FKs (category_id, menu_item_id,
+-- option_group_id) are independent of each row's own restaurant_id, and RLS
+-- only checks a row's own restaurant_id — so without these, an admin for
+-- restaurant A could file a row under restaurant B's parent (RLS and the
+-- plain FK would both pass), silently mixing tenants' data and exposing it
+-- to the wrong restaurant's cascade deletes. Tying restaurant_id through the
+-- FK closes that off.
+alter table menu_categories add unique (restaurant_id, id);
+alter table menu_items add constraint menu_items_category_same_restaurant
+  foreign key (restaurant_id, category_id)
+  references menu_categories (restaurant_id, id) on delete cascade;
+
+alter table menu_items add unique (restaurant_id, id);
+alter table menu_option_groups add constraint menu_option_groups_item_same_restaurant
+  foreign key (restaurant_id, menu_item_id)
+  references menu_items (restaurant_id, id) on delete cascade;
+
+alter table menu_option_groups add unique (restaurant_id, id);
+alter table menu_options add constraint menu_options_group_same_restaurant
+  foreign key (restaurant_id, option_group_id)
+  references menu_option_groups (restaurant_id, id) on delete cascade;
+
 -- ── Branch operations ──────────────────────────────────────────────────────
 
 create table business_hours (
@@ -106,7 +128,7 @@ create table business_settings (
   branch_id uuid primary key references branches(id) on delete cascade,
   slot_duration_minutes int not null default 15,
   max_orders_per_slot int not null default 4,
-  order_prefix text not null,
+  order_prefix text not null unique,
   order_number_next int not null default 1001,
   accepting_orders boolean not null default true
 );
